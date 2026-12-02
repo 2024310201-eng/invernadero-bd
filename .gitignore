@@ -1,7 +1,13 @@
 # Entorno y credenciales
 .env
 .env.local
-config.local.php
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
 
 # Archivos de sistema y editores
 .DS_Store
@@ -10,6 +16,3 @@ Thumbs.db
 *.log
 .vscode/
 .idea/
-
-# Vendor si usan composer
-/vendor/

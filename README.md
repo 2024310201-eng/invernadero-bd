@@ -16,8 +16,16 @@
 
 ---
 
-## 🗄️ Arquitectura de Base de Datos (Supabase / PostgreSQL)
-La base de datos se encuentra alojada en **Supabase** (PostgreSQL) y consta de **13 tablas normalizadas** según el diagrama Entidad-Relación:
+## 🏗️ Arquitectura Técnica
+* **Backend:** Python + **FastAPI**
+* **Base de Datos:** PostgreSQL en **Supabase**
+* **Comunicación del microcontrolador (ESP32):** Peticiones **HTTP REST (JSON)**
+* **Tipo de datos:** **Solo datos numéricos de sensores** (`TEMP`, `HUM_AMB`, `HUM_SUELO`, `LUZ`, `CO2`)
+
+---
+
+## 🗄️ Base de Datos (Supabase / PostgreSQL)
+La base de datos consta de **13 tablas normalizadas** según el diagrama Entidad-Relación:
 
 1. `grupo`: Tenant/organización raíz del invernadero.
 2. `usuario`: Credenciales, roles (`admin`, `operador`, `visor`) y control de acceso.
@@ -25,7 +33,7 @@ La base de datos se encuentra alojada en **Supabase** (PostgreSQL) y consta de *
 4. `cultivo`: Registro agronómico (Jitomate Cherry).
 5. `zona`: Áreas físicas del invernadero (Zona Norte vegetativa, Zona Sur fructificación).
 6. `umbral`: Límites agronómicos mín/máx permitidos por cultivo y magnitud.
-7. `dispositivo`: Hardware IoT (Microcontroladores ESP32, MAC, tokens).
+7. `dispositivo`: Hardware IoT (Microcontroladores ESP32, MAC, API key hash, intervalo).
 8. `sensor`: Sensores físicos (DHT22, SHT31-D, Capacitivo v1.2, BH1750, SCD30).
 9. `actuador`: Dispositivos de control (Extractores, Bombas de riego, Lámparas LED).
 10. `lectura`: **Histórico completo de telemetría IoT**.
@@ -39,25 +47,47 @@ La base de datos se encuentra alojada en **Supabase** (PostgreSQL) y consta de *
 
 ---
 
-## ⚙️ Backend en PHP
-El backend está desarrollado en **PHP 8** y se conecta a Supabase mediante **PDO (PostgreSQL)** con cifrado SSL.
+## ⚙️ Backend en Python + FastAPI
+El backend está desarrollado en **Python** con **FastAPI** y se conecta a Supabase mediante **psycopg** con SSL obligatorio (`sslmode=require`).
 
 ### Estructura del Backend:
-```
+```text
 backend/
-├── config/
-│   └── db.php          # Singleton de conexión PDO a Supabase
-├── api/
-│   └── dashboard.php   # Endpoint REST que retorna lecturas, alertas y actuadores en JSON
-└── test_db.php         # Script CLI para verificar conectividad con Supabase
+├── requirements.txt          # Dependencias Python (FastAPI, Uvicorn, psycopg, Pydantic)
+├── test_db.py                # Script CLI para verificar conectividad con Supabase
+├── app/
+│   ├── main.py               # Aplicación FastAPI, CORS, /health y documentación /docs
+│   ├── config.py             # Carga de variables .env y DSN de Supabase
+│   ├── db.py                 # Conexión PostgreSQL por petición
+│   ├── schemas.py            # Validación de payloads JSON (ESP32 y control web)
+│   └── routers/
+│       ├── dashboard.py      # GET /api/dashboard y GET /api/lecturas/historial/{sensor_id}
+│       ├── iot.py            # POST /api/iot/lecturas, GET /api/iot/comandos/{mac}, PATCH confirmar
+│       └── control.py        # POST /api/actuadores/{id}/comandos y PATCH /api/alertas/{id}/atender
+└── tests/
+    └── test_api.py           # Pruebas unitarias de los endpoints
 ```
 
-### Probar la API localmente:
-Puedes levantar un servidor de pruebas de PHP con el comando:
-```bash
-php -S localhost:8000 -t backend/api
-```
-Y acceder a `http://localhost:8000/dashboard.php`.
+### Configuración y Ejecución Local:
+1. Copia `.env.example` a `.env` y coloca tu contraseña real de Supabase:
+   ```bash
+   cp .env.example .env
+   ```
+2. Instala dependencias (si aún no están instaladas):
+   ```bash
+   pip install -r backend/requirements.txt
+   ```
+3. Verifica la conexión a Supabase:
+   ```bash
+   python backend/test_db.py
+   ```
+4. Inicia el servidor FastAPI:
+   ```bash
+   uvicorn app.main:app --app-dir backend --reload --host 0.0.0.0 --port 8000
+   ```
+   * Documentación interactiva (Swagger UI): `http://localhost:8000/docs`
+   * Dashboard JSON: `http://localhost:8000/api/dashboard`
+   * Verificación de salud: `http://localhost:8000/health`
 
 ---
 
