@@ -6,6 +6,7 @@ import hmac
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 import psycopg
 
+from ..automation import run_automation
 from ..config import get_settings
 from ..db import get_db
 from ..schemas import CommandConfirmIn, TelemetryBatchIn
@@ -152,7 +153,7 @@ def ingest_readings(
 
                 if alert_type is not None and limit_val is not None:
                     nivel = _compute_alert_level(item.valor, limit_val, umbral_min, umbral_max)
-                    zona_label = sensor["zona_nombre"] or "Zona sin asignar"
+                    zona_label = sensor["zona_nombre"] or "Invernadero"
                     comparacion = "por debajo del mínimo" if alert_type == "minimo" else "supera el máximo"
                     mensaje = (
                         f"{sensor['magnitud_nombre']} en {zona_label}: "
@@ -181,6 +182,8 @@ def ingest_readings(
                     alerts_created.append(cur.fetchone())
 
         conn.commit()
+
+    run_automation(conn, device["grupo_id"])
 
     return {
         "success": True,

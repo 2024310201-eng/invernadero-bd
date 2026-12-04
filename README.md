@@ -44,6 +44,8 @@ La base de datos consta de **13 tablas normalizadas** según el diagrama Entidad
 ### Scripts SQL Incluidos:
 * [`supabase_01_create_database.sql`](./supabase_01_create_database.sql): DDL completo con tipos ENUM personalizados, llaves foráneas, índices y constraints.
 * [`supabase_02_seed_data.sql`](./supabase_02_seed_data.sql): Carga de datos iniciales, calibraciones y mediciones de prueba.
+* [`supabase_03_integracion.sql`](./supabase_03_integracion.sql): Integración con el panel web (`actuador.modo`, tabla `cambio_modo`, `remember_token` e índice de histórico).
+* [`supabase_04_seguridad_rls.sql`](./supabase_04_seguridad_rls.sql): Activación de Row Level Security (RLS) para cerrar el acceso público anónimo en Supabase.
 
 ---
 
@@ -60,13 +62,19 @@ backend/
 │   ├── config.py             # Carga de variables .env y DSN de Supabase
 │   ├── db.py                 # Conexión PostgreSQL por petición
 │   ├── schemas.py            # Validación de payloads JSON (ESP32 y control web)
+│   ├── automation.py         # Reglas automáticas de control por umbrales
 │   └── routers/
 │       ├── dashboard.py      # GET /api/dashboard y GET /api/lecturas/historial/{sensor_id}
 │       ├── iot.py            # POST /api/iot/lecturas, GET /api/iot/comandos/{mac}, PATCH confirmar
 │       └── control.py        # POST /api/actuadores/{id}/comandos y PATCH /api/alertas/{id}/atender
 └── tests/
-    └── test_api.py           # Pruebas unitarias de los endpoints
+    ├── test_api.py           # Pruebas unitarias de los endpoints
+    └── test_automation.py    # Pruebas de reglas automáticas
 ```
+
+### Integración ESP32 y Despliegue:
+* Guía completa con ejemplos JSON, `curl` y código Arduino C++ para ESP32: [`ESP32_INTEGRACION.md`](./ESP32_INTEGRACION.md).
+* Configuración lista para desplegar gratis en Render: [`render.yaml`](./render.yaml).
 
 ### Configuración y Ejecución Local:
 1. Copia `.env.example` a `.env` y coloca tu contraseña real de Supabase:

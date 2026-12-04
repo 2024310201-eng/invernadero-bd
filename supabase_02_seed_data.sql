@@ -64,7 +64,7 @@ INSERT INTO umbral (cultivo_id, magnitud_id, grupo_id, minimo, maximo, creado_po
 -- 7. DISPOSITIVOS (Nodos ESP32)
 -- ============================================================
 INSERT INTO dispositivo (id, grupo_id, zona_id, nombre, mac, api_key_hash, intervalo_seg, estado, ultima_conexion, creado_por) VALUES
-(1, 1, 1, 'ESP32 - Nodo Zona Norte', '24:6F:28:AB:CD:01', 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 30, 'activo', NOW(), 1),
+(1, 1, 1, 'ESP32 - Nodo Zona Norte', '24:6F:28:AB:CD:01', '5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8', 30, 'activo', NOW(), 1),
 (2, 1, 2, 'ESP32 - Nodo Zona Sur',   '24:6F:28:AB:CD:02', '5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8', 30, 'activo', NOW(), 1);
 
 -- ============================================================
